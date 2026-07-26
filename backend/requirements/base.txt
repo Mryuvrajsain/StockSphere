@@ -9,3 +9,5 @@ redis>=5.0.1
 celery>=5.3.6
 django-redis>=5.4.0
 requests>=2.31.0
+gunicorn>=21.2.0
+

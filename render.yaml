@@ -1,0 +1,67 @@
+services:
+  # 1. Django REST API Backend
+  - type: web
+    name: stocksphere-backend
+    runtime: python
+    plan: free
+    buildCommand: "pip install -r backend/requirements.txt"
+    startCommand: "cd backend && python manage.py migrate && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT"
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        value: "*"
+      - key: POSTGRES_DB
+        fromDatabase:
+          name: stocksphere-db
+          property: database
+      - key: POSTGRES_USER
+        fromDatabase:
+          name: stocksphere-db
+          property: user
+      - key: POSTGRES_PASSWORD
+        fromDatabase:
+          name: stocksphere-db
+          property: password
+      - key: POSTGRES_HOST
+        fromDatabase:
+          name: stocksphere-db
+          property: host
+      - key: POSTGRES_PORT
+        fromDatabase:
+          name: stocksphere-db
+          property: port
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: stocksphere-redis
+          property: connectionString
+
+  # 2. FastAPI AI Demand Forecasting Service
+  - type: web
+    name: stocksphere-ai-service
+    runtime: python
+    plan: free
+    buildCommand: "pip install -r ai-service/requirements.txt"
+    startCommand: "cd ai-service && uvicorn main:app --host 0.0.0.0 --port $PORT"
+    envVars:
+      - key: BACKEND_INTERNAL_URL
+        fromService:
+          type: web
+          name: stocksphere-backend
+          property: url
+
+  # 3. Redis Instance for Celery / Caching
+  - type: redis
+    name: stocksphere-redis
+    plan: free
+    ipAllowList: []
+
+databases:
+  # 4. PostgreSQL Database
+  - name: stocksphere-db
+    databaseName: stocksphere_db
+    user: stocksphere_user
+    plan: free
