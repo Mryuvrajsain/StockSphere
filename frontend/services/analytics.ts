@@ -1,7 +1,17 @@
 import { api } from './api';
 import axios from 'axios';
 
-const AI_API_URL = process.env.NEXT_PUBLIC_AI_API_URL || 'http://localhost:8001';
+const formatAiUrl = (rawUrl?: string): string => {
+  if (!rawUrl) return 'http://localhost:8001';
+  let url = rawUrl.trim().replace(/^["']|["']$/g, '');
+  if (!url) return 'http://localhost:8001';
+  if (!/^https?:\/\//i.test(url)) {
+    url = `https://${url}`;
+  }
+  return url.replace(/\/+$/, '');
+};
+
+const AI_API_URL = formatAiUrl(process.env.NEXT_PUBLIC_AI_API_URL);
 
 export const analyticsApi = {
   getDashboardMetrics: async (orgId?: string) => {

@@ -1,6 +1,16 @@
 import axios from 'axios';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1';
+const formatBaseUrl = (rawUrl?: string): string => {
+  if (!rawUrl) return 'http://localhost:8000/api/v1';
+  let url = rawUrl.trim().replace(/^["']|["']$/g, '');
+  if (!url) return 'http://localhost:8000/api/v1';
+  if (!/^https?:\/\//i.test(url)) {
+    url = `https://${url}`;
+  }
+  return url.replace(/\/+$/, '');
+};
+
+const API_URL = formatBaseUrl(process.env.NEXT_PUBLIC_API_URL);
 
 export const api = axios.create({
   baseURL: API_URL,
