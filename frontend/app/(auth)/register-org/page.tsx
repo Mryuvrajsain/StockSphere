@@ -33,7 +33,22 @@ export default function RegisterOrgPage() {
       });
       router.push('/overview');
     } catch (err: any) {
-      setError(err.response?.data?.detail || 'Failed to register organization.');
+      if (err.response?.data) {
+        if (typeof err.response.data.detail === 'string') {
+          setError(err.response.data.detail);
+        } else if (typeof err.response.data === 'object') {
+          const messages = Object.entries(err.response.data)
+            .map(([key, val]) => `${key}: ${Array.isArray(val) ? val.join(', ') : val}`)
+            .join(' | ');
+          setError(messages || 'Failed to register organization.');
+        } else {
+          setError('Failed to register organization.');
+        }
+      } else if (err.message) {
+        setError(`Network Error (${err.message}). Unable to connect to backend API.`);
+      } else {
+        setError('Failed to register organization.');
+      }
     } finally {
       setLoading(false);
     }
