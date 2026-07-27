@@ -81,25 +81,31 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 
 # Database
-DB_HOST = os.environ.get('POSTGRES_HOST', 'localhost')
+DB_HOST = os.environ.get('POSTGRES_HOST', '')
 DB_PORT = os.environ.get('POSTGRES_PORT', '5432')
 DB_NAME = os.environ.get('POSTGRES_DB', 'inventory_db')
 DB_USER = os.environ.get('POSTGRES_USER', 'inventory_user')
 DB_PASSWORD = os.environ.get('POSTGRES_PASSWORD', 'inventory_pass_secret')
 
+default_use_sqlite = 'False' if DB_HOST and DB_HOST not in ['sqlite', 'localhost', '127.0.0.1'] else 'True'
+USE_SQLITE = os.environ.get('USE_SQLITE', default_use_sqlite) == 'True'
+
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.postgresql' if DB_HOST != 'sqlite' else 'django.db.backends.sqlite3',
-        'NAME': DB_NAME if DB_HOST != 'sqlite' else BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': DB_NAME,
         'USER': DB_USER,
         'PASSWORD': DB_PASSWORD,
-        'HOST': DB_HOST,
+        'HOST': DB_HOST or 'localhost',
         'PORT': DB_PORT,
+        'OPTIONS': {
+            'sslmode': os.environ.get('POSTGRES_SSLMODE', 'prefer'),
+        } if DB_HOST and DB_HOST not in ['localhost', '127.0.0.1', 'postgres'] else {}
     }
 }
 
-# SQLite fallback when USE_SQLITE is True (default) or during testing
-if os.environ.get('USE_SQLITE', 'True') == 'True' or 'test' in sys.argv or 'pytest' in sys.argv[0]:
+# SQLite fallback when explicitly enabled or during testing
+if USE_SQLITE or 'test' in sys.argv or 'pytest' in sys.argv[0]:
     DATABASES['default'] = {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': BASE_DIR / 'db.sqlite3',

@@ -14,13 +14,16 @@ from apps.users.models import User, OrgMembership
 from apps.roles.models import Role
 from apps.locations.models import Location
 
+from django.conf import settings
+
 def set_refresh_cookie(response, refresh_token_str):
+    is_prod = not getattr(settings, 'DEBUG', True)
     response.set_cookie(
         key='refresh_token',
         value=refresh_token_str,
         httponly=True,
-        secure=False,  # Set to True in production (HTTPS)
-        samesite='Lax',
+        secure=is_prod,
+        samesite='None' if is_prod else 'Lax',
         max_age=7 * 24 * 60 * 60
     )
 
