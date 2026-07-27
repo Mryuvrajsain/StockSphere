@@ -7,7 +7,11 @@ const formatBaseUrl = (rawUrl?: string): string => {
   if (!/^https?:\/\//i.test(url)) {
     url = `https://${url}`;
   }
-  return url.replace(/\/+$/, '');
+  url = url.replace(/\/+$/, '');
+  if (!url.endsWith('/api/v1')) {
+    url = `${url}/api/v1`;
+  }
+  return url;
 };
 
 const API_URL = formatBaseUrl(process.env.NEXT_PUBLIC_API_URL);
@@ -15,6 +19,7 @@ const API_URL = formatBaseUrl(process.env.NEXT_PUBLIC_API_URL);
 export const api = axios.create({
   baseURL: API_URL,
   withCredentials: true, // Send httpOnly refresh cookie
+  timeout: 30000, // 30s timeout for Render free tier cold-starts
   headers: {
     'Content-Type': 'application/json',
   },
