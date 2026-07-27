@@ -51,7 +51,9 @@ services:
     startCommand: "cd ai-service && uvicorn main:app --host 0.0.0.0 --port $PORT"
     envVars:
       - key: BACKEND_INTERNAL_URL
-        value: http://stocksphere-backend:10000/api/v1
+        value: https://stocksphere-backend.onrender.com/api/v1
+      - key: SERVICE_API_KEY
+        generateValue: true
 
 
   # 3. Redis Instance for Celery / Caching

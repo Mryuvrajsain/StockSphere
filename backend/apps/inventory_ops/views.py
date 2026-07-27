@@ -1,3 +1,4 @@
+from django.db import transaction
 from rest_framework import viewsets, permissions, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -6,6 +7,7 @@ from apps.inventory_ops.serializers import StockTransferSerializer, StockAdjustm
 from apps.inventory_ops.services import process_transfer_status, process_adjustment_status
 from apps.catalog.models import ProductVariant
 from apps.locations.models import Location
+from apps.organizations.models import Organization
 from apps.common.permissions import HasPermission
 
 class StockTransferViewSet(viewsets.ModelViewSet):
@@ -20,9 +22,12 @@ class StockTransferViewSet(viewsets.ModelViewSet):
             return StockTransfer.objects.none()
         return StockTransfer.objects.filter(organization_id=org_id).select_related('from_location', 'to_location').prefetch_related('lines__product_variant__product')
 
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
         org_id = request.headers.get('X-Organization-Id')
         data = request.data
+        # Lock org row to serialize number generation
+        Organization.objects.select_for_update().filter(id=org_id).first()
         count = StockTransfer.objects.filter(organization_id=org_id).count() + 1
         transfer_number = f"TR-{count:05d}"
 
@@ -70,9 +75,12 @@ class StockAdjustmentViewSet(viewsets.ModelViewSet):
             return StockAdjustment.objects.none()
         return StockAdjustment.objects.filter(organization_id=org_id).select_related('location').prefetch_related('lines__product_variant__product')
 
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
         org_id = request.headers.get('X-Organization-Id')
         data = request.data
+        # Lock org row to serialize number generation
+        Organization.objects.select_for_update().filter(id=org_id).first()
         count = StockAdjustment.objects.filter(organization_id=org_id).count() + 1
         adj_number = f"ADJ-{count:05d}"
 

@@ -2,6 +2,7 @@ from django.db import transaction
 from apps.orders.models import Order, OrderLine
 from apps.inventory.models import StockItem
 from apps.inventory.services import record_stock_movement, reserve_stock, release_stock_reservation
+from apps.organizations.models import Organization
 import uuid
 
 PO_TRANSITIONS = {
@@ -29,6 +30,8 @@ SO_TRANSITIONS = {
 @transaction.atomic
 def create_order(organization, order_type, partner, location, lines_data, user=None):
     prefix = "PO" if order_type == "purchase" else "SO"
+    # Lock org row to serialize number generation
+    Organization.objects.select_for_update().filter(id=organization.id).first()
     count = Order.objects.filter(organization=organization, order_type=order_type).count() + 1
     order_number = f"{prefix}-{count:05d}"
 

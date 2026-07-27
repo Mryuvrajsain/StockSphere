@@ -1,7 +1,8 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import permissions, status
-from django.db.models import Sum, F, ExpressionWrapper, DecimalField, Q
+from django.db.models import Sum, F, DecimalField
+from django.db.models.functions import Coalesce
 from apps.inventory.models import StockItem, StockLedgerEntry
 from apps.catalog.models import Product
 from apps.orders.models import Order
@@ -19,16 +20,20 @@ class DashboardMetricsView(APIView):
         total_products = Product.objects.filter(organization_id=org_id, is_active=True).count()
 
         # Valuation
-        stock_items = StockItem.objects.filter(organization_id=org_id).select_related('product_variant__product')
-        total_valuation = 0.0
-        low_stock_count = 0
-
-        for item in stock_items:
-            cost = float(item.product_variant.effective_cost_price)
-            total_valuation += item.quantity_on_hand * cost
-            threshold = item.product_variant.product.low_stock_threshold
-            if item.quantity_on_hand <= threshold:
-                low_stock_count += 1
+        stock_qs = StockItem.objects.filter(organization_id=org_id)
+        valuation = stock_qs.annotate(
+            effective_cost=Coalesce(
+                'product_variant__cost_price',
+                'product_variant__product__cost_price',
+                output_field=DecimalField()
+            )
+        ).aggregate(
+            total=Sum(F('quantity_on_hand') * F('effective_cost'), output_field=DecimalField())
+        )
+        total_valuation = float(valuation['total'] or 0)
+        low_stock_count = stock_qs.filter(
+            quantity_on_hand__lte=F('product_variant__product__low_stock_threshold')
+        ).count()
 
         pending_pos = Order.objects.filter(organization_id=org_id, order_type='purchase', status__in=['draft', 'submitted', 'approved', 'ordered']).count()
         active_sos = Order.objects.filter(organization_id=org_id, order_type='sale', status__in=['draft', 'confirmed', 'packed', 'shipped']).count()

@@ -17,6 +17,7 @@ app.add_middleware(
 )
 
 BACKEND_INTERNAL_URL = os.environ.get("BACKEND_INTERNAL_URL", "http://backend:8000/api/v1")
+SERVICE_API_KEY = os.environ.get("SERVICE_API_KEY", "")
 
 class ForecastRequest(BaseModel):
     organization_id: str
@@ -31,6 +32,8 @@ def health_check():
 def get_reorder_suggestions(payload: ForecastRequest):
     org_id = payload.organization_id
     headers = {"X-Organization-Id": org_id}
+    if SERVICE_API_KEY:
+        headers["X-Service-Key"] = SERVICE_API_KEY
 
     try:
         # Fetch stock items

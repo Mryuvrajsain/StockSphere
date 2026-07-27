@@ -45,8 +45,7 @@ INSTALLED_APPS = [
     'apps.rma',
     'apps.analytics',
     'apps.notifications',
-    'apps.audit_logs',
-    'apps.org_settings',
+
 ]
 
 MIDDLEWARE = [
@@ -136,6 +135,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',
+        'apps.common.authentication.ServiceKeyAuthentication',
     ),
     'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.IsAuthenticated',
@@ -161,7 +161,7 @@ SIMPLE_JWT = {
 }
 
 # CORS & CSRF
-CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOW_ALL_ORIGINS = DEBUG
 CORS_ALLOW_CREDENTIALS = True
 
 CORS_ALLOWED_ORIGIN_REGEXES = [
@@ -195,7 +195,7 @@ CACHES = {
     'default': {
         'BACKEND': 'django.core.cache.backends.redis.RedisCache',
         'LOCATION': REDIS_URL,
-    } if os.environ.get('USE_REDIS_CACHE', 'True') == 'True' else {
+    } if os.environ.get('REDIS_URL') else {
         'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
     }
 }

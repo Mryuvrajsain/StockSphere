@@ -33,12 +33,5 @@ class ProductViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         org_id = self.request.headers.get('X-Organization-Id') or self.request.data.get('organization_id')
-        product = serializer.save(organization_id=org_id)
-        # Create default variant if none created
-        if not product.variants.exists():
-            ProductVariant.objects.create(
-                organization_id=org_id,
-                product=product,
-                name="Default",
-                sku=product.sku
-            )
+        serializer.save(organization_id=org_id)
+        # Default variant is created by post_save signal on Product

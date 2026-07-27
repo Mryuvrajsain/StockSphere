@@ -87,22 +87,27 @@ class RefreshTokenView(APIView):
             return Response({'detail': 'Refresh token missing.'}, status=status.HTTP_400_BAD_REQUEST)
 
         try:
-            refresh = RefreshToken(refresh_token_str)
-            new_access = str(refresh.access_token)
-            refresh.set_jti()
-            refresh.set_exp()
-            new_refresh = str(refresh)
+            old_refresh = RefreshToken(refresh_token_str)
+            old_refresh.blacklist()
+            user = User.objects.get(id=old_refresh['user_id'])
+            new_refresh = RefreshToken.for_user(user)
 
-            response = Response({'access': new_access})
-            set_refresh_cookie(response, new_refresh)
+            response = Response({'access': str(new_refresh.access_token)})
+            set_refresh_cookie(response, str(new_refresh))
             return response
-        except TokenError as e:
+        except TokenError:
             return Response({'detail': 'Invalid or expired refresh token.'}, status=status.HTTP_401_UNAUTHORIZED)
 
 class LogoutView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request):
+        refresh_token_str = request.COOKIES.get('refresh_token')
+        if refresh_token_str:
+            try:
+                RefreshToken(refresh_token_str).blacklist()
+            except TokenError:
+                pass
         response = Response({'detail': 'Successfully logged out.'})
         response.delete_cookie('refresh_token')
         return response
@@ -152,7 +157,12 @@ class AcceptInviteView(APIView):
         serializer = AcceptInviteSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        invite = InviteToken.objects.filter(token=serializer.validated_data['token'], is_used=False).first()
+        from django.utils import timezone as tz
+        invite = InviteToken.objects.filter(
+            token=serializer.validated_data['token'],
+            is_used=False,
+            expires_at__gt=tz.now()
+        ).first()
         if not invite:
             return Response({'detail': 'Invalid or expired invite token.'}, status=status.HTTP_400_BAD_REQUEST)
 

@@ -1,6 +1,7 @@
 from django.db import transaction
 from apps.rma.models import RMA, RMALine
 from apps.inventory.services import record_stock_movement
+from apps.organizations.models import Organization
 
 RMA_TRANSITIONS = {
     'requested': ['approved', 'rejected'],
@@ -14,6 +15,8 @@ RMA_TRANSITIONS = {
 
 @transaction.atomic
 def create_rma(organization, origin_order, lines_data, notes='', user=None):
+    # Lock org row to serialize number generation
+    Organization.objects.select_for_update().filter(id=organization.id).first()
     count = RMA.objects.filter(organization=organization).count() + 1
     rma_number = f"RMA-{count:05d}"
 

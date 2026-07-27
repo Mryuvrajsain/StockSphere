@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 import { setAccessToken, setActiveOrgHeader } from '@/services/api';
 
 export interface Location {
@@ -44,7 +45,9 @@ interface AppState {
   logout: () => void;
 }
 
-export const useStore = create<AppState>((set, get) => ({
+export const useStore = create<AppState>()(
+  persist(
+    (set, get) => ({
   user: null,
   memberships: [],
   activeOrgId: null,
@@ -89,4 +92,20 @@ export const useStore = create<AppState>((set, get) => ({
       stores: [],
     });
   },
-}));
+    }),
+    {
+      name: 'stocksphere-store',
+      partialize: (state) => ({
+        activeOrgId: state.activeOrgId,
+        activeStore: state.activeStore,
+        stores: state.stores,
+        theme: state.theme,
+      }),
+      onRehydrateStorage: () => (state) => {
+        if (state?.activeOrgId) {
+          setActiveOrgHeader(state.activeOrgId);
+        }
+      },
+    }
+  )
+);

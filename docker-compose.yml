@@ -47,6 +47,7 @@ services:
       POSTGRES_PORT: 5432
       REDIS_URL: redis://redis:6379/0
       SECRET_KEY: ${SECRET_KEY:-django-insecure-dev-secret-key-change-in-prod}
+      SERVICE_API_KEY: ${SERVICE_API_KEY:-dev-service-key-change-in-prod}
       DEBUG: "True"
     depends_on:
       postgres:
@@ -107,6 +108,7 @@ services:
       - "8001:8001"
     environment:
       BACKEND_INTERNAL_URL: http://backend:8000/api/v1
+      SERVICE_API_KEY: ${SERVICE_API_KEY:-dev-service-key-change-in-prod}
     depends_on:
       - backend
 

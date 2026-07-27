@@ -51,5 +51,8 @@ class IsOrgAdminOrOwner(permissions.BasePermission):
             return False
         if request.user.is_superuser:
             return True
-        memberships = OrgMembership.objects.filter(user=request.user).select_related('role')
-        return any(m.role and m.role.name in ['Org Owner', 'Org Admin'] for m in memberships)
+        org_id = request.headers.get('X-Organization-Id') or request.query_params.get('organization_id')
+        qs = OrgMembership.objects.filter(user=request.user).select_related('role')
+        if org_id:
+            qs = qs.filter(organization_id=org_id)
+        return any(m.role and m.role.name in ['Org Owner', 'Org Admin'] for m in qs)

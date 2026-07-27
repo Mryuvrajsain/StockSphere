@@ -4,8 +4,10 @@ from apps.notifications.models import Notification
 from apps.users.models import OrgMembership
 
 @shared_task
-def send_notification_task(org_id, notification_type, title, message):
-    memberships = OrgMembership.objects.filter(organization_id=org_id).select_related('user')
+def send_notification_task(org_id, notification_type, title, message, role_names=None):
+    memberships = OrgMembership.objects.filter(organization_id=org_id).select_related('user', 'role')
+    if role_names:
+        memberships = memberships.filter(role__name__in=role_names)
     for m in memberships:
         Notification.objects.create(
             organization_id=org_id,

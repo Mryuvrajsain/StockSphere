@@ -45,7 +45,6 @@ class RegisterOrgSerializer(serializers.Serializer):
 class InviteUserSerializer(serializers.Serializer):
     email = serializers.EmailField()
     role_id = serializers.UUIDField()
-    location_ids = serializers.ListField(child=serializers.UUIDField(), required=False, default=list)
 
 class AcceptInviteSerializer(serializers.Serializer):
     token = serializers.CharField()

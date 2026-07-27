@@ -15,7 +15,11 @@ class NotificationViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
-        return Notification.objects.filter(user=self.request.user)
+        org_id = self.request.headers.get('X-Organization-Id') or self.request.query_params.get('organization_id')
+        qs = Notification.objects.filter(user=self.request.user)
+        if org_id:
+            qs = qs.filter(organization_id=org_id)
+        return qs
 
     @action(detail=True, methods=['post'], url_path='read')
     def mark_read(self, request, pk=None):
