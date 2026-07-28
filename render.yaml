@@ -4,8 +4,7 @@ services:
     name: stocksphere-backend
     runtime: python
     plan: free
-    buildCommand: "pip install -r backend/requirements.txt"
-    preDeployCommand: "cd backend && python manage.py migrate && python manage.py seed_demo_data"
+    buildCommand: "pip install -r backend/requirements.txt && cd backend && python manage.py migrate"
     startCommand: "cd backend && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT"
     envVars:
       - key: SECRET_KEY
