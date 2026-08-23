@@ -5,7 +5,8 @@ import { useQuery } from '@tanstack/react-query';
 import { analyticsApi } from '@/services/analytics';
 import { useStore } from '@/store/useStore';
 import ReorderWidget from '@/components/dashboard/ReorderWidget';
-import { Package, DollarSign, AlertTriangle, ShoppingCart, ShoppingBag, ArrowUpRight } from 'lucide-react';
+import { Package, AlertTriangle, ShoppingCart, ShoppingBag, ArrowUpRight } from 'lucide-react';
+import { formatINR, formatIndianDate, formatIndianNumber } from '@/utils/format';
 import { useRouter } from 'next/navigation';
 
 export default function OverviewPage() {
@@ -41,10 +42,10 @@ export default function OverviewPage() {
         <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg">
           <div className="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase">
             <span>Total Valuation</span>
-            <DollarSign className="w-4 h-4 text-emerald-400" />
+            <span className="font-bold text-emerald-400 text-sm">₹</span>
           </div>
           <p className="text-2xl font-bold text-emerald-400 mt-2">
-            ${metrics?.total_valuation?.toLocaleString() || '0.00'}
+            {formatINR(metrics?.total_valuation)}
           </p>
           <span className="text-xs text-slate-500 mt-1 block">Based on cost price</span>
         </div>
@@ -127,7 +128,7 @@ export default function OverviewPage() {
                     </span>
                   </td>
                   <td className="p-3 text-xs text-slate-400">
-                    {new Date(m.created_at).toLocaleDateString()}
+                    {formatIndianDate(m.created_at)}
                   </td>
                 </tr>
               ))}

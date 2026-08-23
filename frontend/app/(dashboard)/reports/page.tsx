@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { analyticsApi } from '@/services/analytics';
 import { useStore } from '@/store/useStore';
 import { BarChart3, AlertCircle } from 'lucide-react';
+import { formatIndianNumber } from '@/utils/format';
 
 export default function ReportsPage() {
   const activeOrgId = useStore((state) => state.activeOrgId);
@@ -45,10 +46,10 @@ export default function ReportsPage() {
                 <td className="p-3 font-semibold text-slate-100">{item.product_name}</td>
                 <td className="p-3 text-xs font-mono text-blue-400">{item.sku}</td>
                 <td className="p-3">{item.location_name}</td>
-                <td className="p-3 font-bold text-amber-400">{item.quantity_on_hand}</td>
-                <td className="p-3 text-slate-400">{item.threshold}</td>
+                <td className="p-3 font-bold text-amber-400">{formatIndianNumber(item.quantity_on_hand)}</td>
+                <td className="p-3 text-slate-400">{formatIndianNumber(item.threshold)}</td>
                 <td className="p-3 font-bold text-red-400">
-                  {Math.max(0, item.threshold - item.quantity_on_hand)}
+                  {formatIndianNumber(Math.max(0, item.threshold - item.quantity_on_hand))}
                 </td>
               </tr>
             ))}

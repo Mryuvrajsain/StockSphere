@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { inventoryApi } from '@/services/inventory';
 import { useStore } from '@/store/useStore';
 import { Plus, Warehouse, History } from 'lucide-react';
+import { formatIndianNumber, formatIndianDate } from '@/utils/format';
 
 export default function InventoryPage() {
   const queryClient = useQueryClient();
@@ -106,9 +107,9 @@ export default function InventoryPage() {
                   <td className="p-4 font-semibold text-slate-100">{item.product_name}</td>
                   <td className="p-4 text-xs font-mono text-blue-400">{item.sku}</td>
                   <td className="p-4">{item.location_name}</td>
-                  <td className="p-4 font-bold text-slate-100">{item.quantity_on_hand}</td>
-                  <td className="p-4 text-amber-400">{item.quantity_reserved}</td>
-                  <td className="p-4 text-emerald-400 font-bold">{item.quantity_available}</td>
+                  <td className="p-4 font-bold text-slate-100">{formatIndianNumber(item.quantity_on_hand)}</td>
+                  <td className="p-4 text-amber-400">{formatIndianNumber(item.quantity_reserved)}</td>
+                  <td className="p-4 text-emerald-400 font-bold">{formatIndianNumber(item.quantity_available)}</td>
                 </tr>
               ))}
               {(!stockItems?.results || stockItems.results.length === 0) && (
@@ -142,17 +143,17 @@ export default function InventoryPage() {
                   </td>
                   <td className="p-4">
                     <span className={`font-bold ${entry.delta > 0 ? 'text-emerald-400' : 'text-red-400'}`}>
-                      {entry.delta > 0 ? `+${entry.delta}` : entry.delta}
+                      {entry.delta > 0 ? `+${formatIndianNumber(entry.delta)}` : formatIndianNumber(entry.delta)}
                     </span>
                   </td>
-                  <td className="p-4 font-semibold text-slate-200">{entry.quantity_after}</td>
+                  <td className="p-4 font-semibold text-slate-200">{formatIndianNumber(entry.quantity_after)}</td>
                   <td className="p-4">
                     <span className="px-2 py-0.5 rounded text-xs bg-slate-800 border border-slate-700 text-slate-300">
                       {entry.reason}
                     </span>
                   </td>
                   <td className="p-4 text-xs font-mono text-slate-400">{entry.ref_order_id || 'N/A'}</td>
-                  <td className="p-4 text-xs text-slate-400">{new Date(entry.created_at).toLocaleString()}</td>
+                  <td className="p-4 text-xs text-slate-400">{formatIndianDate(entry.created_at)}</td>
                 </tr>
               ))}
             </tbody>

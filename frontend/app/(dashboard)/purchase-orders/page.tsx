@@ -7,6 +7,7 @@ import { ordersApi } from '@/services/orders';
 import { inventoryApi } from '@/services/inventory';
 import { useStore } from '@/store/useStore';
 import { Plus, ShoppingCart, CheckCircle, PackageCheck, XCircle } from 'lucide-react';
+import { formatINR } from '@/utils/format';
 
 export default function PurchaseOrdersPage() {
   const queryClient = useQueryClient();
@@ -127,7 +128,7 @@ export default function PurchaseOrdersPage() {
                 <td className="p-4 font-mono font-bold text-blue-400">{po.order_number}</td>
                 <td className="p-4 text-slate-200">{po.partner_name}</td>
                 <td className="p-4">{po.location_name}</td>
-                <td className="p-4 font-semibold text-slate-100">${po.total_amount}</td>
+                <td className="p-4 font-semibold text-slate-100">{formatINR(po.total_amount)}</td>
                 <td className="p-4">
                   <span className={`px-2.5 py-1 rounded-full text-xs font-semibold border ${getStatusColor(po.status)}`}>
                     {po.status}
@@ -234,7 +235,7 @@ export default function PurchaseOrdersPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 uppercase mb-1">Unit Cost ($)</label>
+                  <label className="block text-xs font-semibold text-slate-300 uppercase mb-1">Unit Cost (₹)</label>
                   <input
                     type="number"
                     step="0.01"

@@ -7,6 +7,7 @@ import { ordersApi } from '@/services/orders';
 import { inventoryApi } from '@/services/inventory';
 import { useStore } from '@/store/useStore';
 import { Plus, RotateCcw, Check, RefreshCw } from 'lucide-react';
+import { formatINR } from '@/utils/format';
 
 export default function RMAPage() {
   const queryClient = useQueryClient();
@@ -189,7 +190,7 @@ export default function RMAPage() {
                   <option value="">-- Select Order --</option>
                   {orders?.results?.map((o: any) => (
                     <option key={o.id} value={o.id}>
-                      {o.order_number} ({o.partner_name} - ${o.total_amount})
+                      {o.order_number} ({o.partner_name} - {formatINR(o.total_amount)})
                     </option>
                   ))}
                 </select>

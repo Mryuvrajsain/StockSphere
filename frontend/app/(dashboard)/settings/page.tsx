@@ -36,7 +36,7 @@ export default function SettingsPage() {
             <div>
               <label className="block text-xs font-semibold text-slate-300 uppercase mb-1">Base Currency</label>
               <select disabled className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-300">
-                <option>USD ($)</option>
+                <option>INR (₹) - Indian Rupee</option>
               </select>
             </div>
             <div>

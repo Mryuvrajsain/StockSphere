@@ -3,6 +3,7 @@
 import React from 'react';
 import { Sparkles, ShoppingCart } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { formatIndianNumber } from '@/utils/format';
 
 interface Suggestion {
   product_variant_id: string;
@@ -50,8 +51,8 @@ export default function ReorderWidget({
                   SKU: {item.sku} | Location: {item.location_name}
                 </p>
                 <div className="flex items-center gap-3 mt-1 text-xs text-slate-400">
-                  <span>Stock: <strong className="text-amber-400">{item.current_stock}</strong></span>
-                  <span>Daily Rate: <strong>{item.avg_daily_consumption}/day</strong></span>
+                  <span>Stock: <strong className="text-amber-400">{formatIndianNumber(item.current_stock)}</strong></span>
+                  <span>Daily Rate: <strong>{formatIndianNumber(item.avg_daily_consumption)}/day</strong></span>
                   <span>Stockout in: <strong className="text-red-400">{item.days_until_stockout} days</strong></span>
                 </div>
               </div>
@@ -61,7 +62,7 @@ export default function ReorderWidget({
                 className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold shadow transition-colors"
               >
                 <ShoppingCart className="w-3.5 h-3.5" />
-                Draft PO (+{item.suggested_reorder_qty})
+                Draft PO (+{formatIndianNumber(item.suggested_reorder_qty)})
               </button>
             </div>
           ))}

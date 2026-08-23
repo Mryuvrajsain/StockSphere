@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { inventoryApi } from '@/services/inventory';
 import { useStore } from '@/store/useStore';
 import { Plus, Package, Tag, Search } from 'lucide-react';
+import { formatINR, formatIndianNumber } from '@/utils/format';
 
 export default function CatalogPage() {
   const queryClient = useQueryClient();
@@ -83,9 +84,9 @@ export default function CatalogPage() {
               <tr key={p.id} className="hover:bg-slate-800/40">
                 <td className="p-4 font-semibold text-slate-100">{p.name}</td>
                 <td className="p-4 text-xs font-mono text-blue-400">{p.sku}</td>
-                <td className="p-4">${p.cost_price}</td>
-                <td className="p-4">${p.selling_price}</td>
-                <td className="p-4">{p.low_stock_threshold} pcs</td>
+                <td className="p-4">{formatINR(p.cost_price)}</td>
+                <td className="p-4">{formatINR(p.selling_price)}</td>
+                <td className="p-4">{formatIndianNumber(p.low_stock_threshold)} pcs</td>
                 <td className="p-4">
                   <span className={`px-2 py-1 rounded-full text-xs font-semibold ${p.is_active ? 'bg-emerald-500/10 text-emerald-400' : 'bg-red-500/10 text-red-400'}`}>
                     {p.is_active ? 'Active' : 'Inactive'}
@@ -135,7 +136,7 @@ export default function CatalogPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 uppercase mb-1">Cost Price ($)</label>
+                  <label className="block text-xs font-semibold text-slate-300 uppercase mb-1">Cost Price (₹)</label>
                   <input
                     type="number"
                     step="0.01"
@@ -146,7 +147,7 @@ export default function CatalogPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 uppercase mb-1">Selling Price ($)</label>
+                  <label className="block text-xs font-semibold text-slate-300 uppercase mb-1">Selling Price (₹)</label>
                   <input
                     type="number"
                     step="0.01"
