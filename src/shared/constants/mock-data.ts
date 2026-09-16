@@ -1,0 +1,123 @@
+import { InventoryItem } from '@/features/dashboard/components/stock-table';
+import { PurchaseOrder } from '@/features/receiving/types';
+
+export const MOCK_INVENTORY: InventoryItem[] = [
+  {
+    id: 'inv-1',
+    sku: 'RM-STEEL-001',
+    itemName: 'Cold Rolled Steel Sheet 2mm',
+    category: 'RAW_MATERIAL',
+    location: 'Main Warehouse - Rack A1',
+    lotNumber: 'LOT-2026-07-A',
+    quantity: 120,
+    reorderPoint: 500,
+    uom: 'KG',
+    status: 'CRITICAL',
+  },
+  {
+    id: 'inv-2',
+    sku: 'RM-ALUM-402',
+    itemName: 'Aluminum Alloy Ingot 50kg',
+    category: 'RAW_MATERIAL',
+    location: 'Main Warehouse - Rack B4',
+    lotNumber: 'LOT-2026-06-C',
+    quantity: 450,
+    reorderPoint: 400,
+    uom: 'KG',
+    status: 'LOW_STOCK',
+  },
+  {
+    id: 'inv-3',
+    sku: 'WIP-MOTOR-SUB',
+    itemName: 'Electric Motor Rotor Sub-Assembly',
+    category: 'WIP',
+    location: 'Line 1 Assembly Rack',
+    lotNumber: 'LOT-WIP-992',
+    quantity: 85,
+    reorderPoint: 30,
+    uom: 'PCS',
+    status: 'OK',
+  },
+  {
+    id: 'inv-4',
+    sku: 'FG-PUMP-500',
+    itemName: 'Industrial Centrifugal Water Pump 5HP',
+    category: 'FINISHED_GOOD',
+    location: 'Dispatch Bay 2',
+    lotNumber: 'LOT-FG-881',
+    quantity: 210,
+    reorderPoint: 50,
+    uom: 'PCS',
+    status: 'OK',
+  },
+  {
+    id: 'inv-5',
+    sku: 'RM-COPPER-W10',
+    itemName: 'Enameled Copper Wire 1.5mm',
+    category: 'RAW_MATERIAL',
+    location: 'Main Warehouse - Rack A1',
+    lotNumber: 'LOT-COP-332',
+    quantity: 15,
+    reorderPoint: 100,
+    uom: 'PCS',
+    status: 'CRITICAL',
+  },
+];
+
+export const MOCK_PURCHASE_ORDERS: PurchaseOrder[] = [
+  {
+    id: 'po-101',
+    poNumber: 'PO-2026-8801',
+    supplierId: 'sup-1',
+    supplierName: 'Apex Industrial Metals Inc',
+    status: 'OPEN',
+    createdAt: '2026-07-27T08:00:00Z',
+    lineItems: [
+      {
+        id: 'line-1',
+        poId: 'po-101',
+        itemSku: 'RM-STEEL-001',
+        itemName: 'Cold Rolled Steel Sheet 2mm',
+        orderedQty: 1000,
+        receivedQty: 500,
+        unitOfMeasure: 'KG',
+      },
+      {
+        id: 'line-2',
+        poId: 'po-101',
+        itemSku: 'RM-COPPER-W10',
+        itemName: 'Enameled Copper Wire 1.5mm',
+        orderedQty: 200,
+        receivedQty: 50,
+        unitOfMeasure: 'PCS',
+      },
+    ],
+  },
+  {
+    id: 'po-102',
+    poNumber: 'PO-2026-8802',
+    supplierId: 'sup-2',
+    supplierName: 'Titanium & Alloy Corp',
+    status: 'PARTIALLY_RECEIVED',
+    createdAt: '2026-07-26T10:30:00Z',
+    lineItems: [
+      {
+        id: 'line-3',
+        poId: 'po-102',
+        itemSku: 'RM-ALUM-402',
+        itemName: 'Aluminum Alloy Ingot 50kg',
+        orderedQty: 500,
+        receivedQty: 450,
+        unitOfMeasure: 'KG',
+      },
+    ],
+  },
+];
+
+export const MOCK_LOCATIONS = [
+  { id: 'loc-1', name: 'Receiving Dock 1', code: 'LOC-REC-BAY1' },
+  { id: 'loc-2', name: 'Main Warehouse - Rack A1', code: 'LOC-WH-A1' },
+  { id: 'loc-3', name: 'Main Warehouse - Rack B4', code: 'LOC-WH-B4' },
+  { id: 'loc-4', name: 'Production Line 1 - Buffer', code: 'LOC-LINE1-BUF' },
+  { id: 'loc-5', name: 'Dispatch Bay 2', code: 'LOC-[#DISPATCH-2]' },
+];
