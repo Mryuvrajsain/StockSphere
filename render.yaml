@@ -14,27 +14,21 @@ services:
       - key: USE_SQLITE
         value: "False"
       - key: ALLOWED_HOSTS
-        value: "*"
+        value: stocksphere-backend-8ekq.onrender.com
       - key: POSTGRES_DB
-        fromDatabase:
-          name: stocksphere-db
-          property: database
+        sync: false
       - key: POSTGRES_USER
-        fromDatabase:
-          name: stocksphere-db
-          property: user
+        sync: false
       - key: POSTGRES_PASSWORD
-        fromDatabase:
-          name: stocksphere-db
-          property: password
+        sync: false
       - key: POSTGRES_HOST
-        fromDatabase:
-          name: stocksphere-db
-          property: host
+        sync: false
       - key: POSTGRES_PORT
-        fromDatabase:
-          name: stocksphere-db
-          property: port
+        sync: false
+      - key: POSTGRES_SSLMODE
+        value: require
+      - key: SERVICE_API_KEY
+        sync: false
       - key: REDIS_URL
         fromService:
           type: redis
@@ -50,9 +44,9 @@ services:
     startCommand: "cd ai-service && uvicorn main:app --host 0.0.0.0 --port $PORT"
     envVars:
       - key: BACKEND_INTERNAL_URL
-        value: https://stocksphere-backend.onrender.com/api/v1
+        value: https://stocksphere-backend-8ekq.onrender.com/api/v1
       - key: SERVICE_API_KEY
-        generateValue: true
+        sync: false
 
 
   # 3. Redis Instance for Celery / Caching
@@ -60,10 +54,3 @@ services:
     name: stocksphere-redis
     plan: free
     ipAllowList: []
-
-databases:
-  # 4. PostgreSQL Database
-  - name: stocksphere-db
-    databaseName: stocksphere_db
-    user: stocksphere_user
-    plan: free
