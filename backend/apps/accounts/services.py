@@ -5,10 +5,15 @@ from apps.locations.models import Location
 from apps.roles.services import seed_default_roles
 from apps.users.models import User, OrgMembership
 from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework.exceptions import ValidationError
 import uuid
 
 @transaction.atomic
 def register_organization(org_name, owner_email, password, first_name='', last_name=''):
+    owner_email = User.objects.normalize_email(owner_email.strip())
+    if User.objects.filter(email__iexact=owner_email).exists():
+        raise ValidationError({'owner_email': 'An account with this email already exists.'})
+
     base_slug = slugify(org_name)
     slug = base_slug
     counter = 1
@@ -29,15 +34,12 @@ def register_organization(org_name, owner_email, password, first_name='', last_n
     roles = seed_default_roles(org)
     owner_role = roles['Org Owner']
 
-    user, created = User.objects.get_or_create(
+    user = User.objects.create_user(
         email=owner_email,
-        defaults={'first_name': first_name, 'last_name': last_name}
+        password=password,
+        first_name=first_name,
+        last_name=last_name,
     )
-    if created or password:
-        user.set_password(password)
-        user.first_name = first_name
-        user.last_name = last_name
-        user.save()
 
     membership = OrgMembership.objects.create(
         user=user,

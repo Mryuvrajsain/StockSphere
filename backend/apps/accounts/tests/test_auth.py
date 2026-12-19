@@ -43,3 +43,21 @@ def test_login_success():
     assert response.status_code == 200
     assert 'access' in response.data
     assert response.cookies.get('refresh_token') is not None
+
+
+@pytest.mark.django_db
+def test_register_org_cannot_reset_existing_account_password():
+    client = APIClient()
+    user = User.objects.create_user(email='owner@test.com', password='OriginalPassword123!')
+
+    response = client.post('/api/v1/auth/register-org/', {
+        'organization_name': 'Unauthorized Org',
+        'owner_email': 'OWNER@test.com',
+        'password': 'NewPassword123!',
+    }, format='json')
+
+    assert response.status_code == 400
+    assert 'owner_email' in response.data['field_errors']
+    user.refresh_from_db()
+    assert user.check_password('OriginalPassword123!')
+    assert not Organization.objects.filter(name='Unauthorized Org').exists()
