@@ -1,0 +1,39 @@
+{
+  "seed_id": "STOCKSPHERE-DEMO-2026-12",
+  "locations": [
+    {"code": "MAIN", "name": "Main Store", "type": "store"},
+    {"code": "DOWNTOWN", "name": "Downtown Store", "type": "store"},
+    {"code": "CENTRAL-WH", "name": "Central Warehouse", "type": "warehouse"}
+  ],
+  "categories": [
+    {"slug": "demo-electronics", "name": "Electronics & Tech"},
+    {"slug": "demo-office", "name": "Office Furniture"},
+    {"slug": "demo-hardware", "name": "Industrial Hardware"}
+  ],
+  "products": [
+    {"sku": "MON-34", "name": "UltraWide 34-inch Monitor", "category": "demo-electronics", "cost": "150.00", "price": "299.99", "threshold": 5, "stock": {"MAIN": 35, "DOWNTOWN": 18, "CENTRAL-WH": 75}},
+    {"sku": "KB-WL-01", "name": "Ergonomic Wireless Keyboard", "category": "demo-electronics", "cost": "25.00", "price": "59.99", "threshold": 10, "stock": {"MAIN": 55, "DOWNTOWN": 30, "CENTRAL-WH": 90}},
+    {"sku": "MS-OPT-02", "name": "Precision Optical Mouse", "category": "demo-electronics", "cost": "12.00", "price": "29.99", "threshold": 15, "stock": {"MAIN": 70, "DOWNTOWN": 40, "CENTRAL-WH": 120}},
+    {"sku": "DOCK-USB-C", "name": "USB-C Multiport Docking Station", "category": "demo-electronics", "cost": "45.00", "price": "99.99", "threshold": 8, "stock": {"MAIN": 28, "DOWNTOWN": 16, "CENTRAL-WH": 60}},
+    {"sku": "HS-NC-03", "name": "Noise-Canceling Wireless Headset", "category": "demo-electronics", "cost": "65.00", "price": "149.99", "threshold": 5, "stock": {"MAIN": 24, "DOWNTOWN": 12, "CENTRAL-WH": 50}},
+    {"sku": "DESK-STAND-EX", "name": "Executive Standing Desk", "category": "demo-office", "cost": "250.00", "price": "599.99", "threshold": 3, "stock": {"MAIN": 12, "DOWNTOWN": 8, "CENTRAL-WH": 30}},
+    {"sku": "CHR-MESH-01", "name": "Mesh Ergonomic Office Chair", "category": "demo-office", "cost": "85.00", "price": "199.99", "threshold": 4, "stock": {"MAIN": 22, "DOWNTOWN": 14, "CENTRAL-WH": 45}},
+    {"sku": "ARM-MON-2", "name": "Dual Monitor Steel Arm", "category": "demo-office", "cost": "30.00", "price": "79.99", "threshold": 10, "stock": {"MAIN": 32, "DOWNTOWN": 20, "CENTRAL-WH": 68}},
+    {"sku": "LAMP-LED-01", "name": "LED Desk Task Lamp", "category": "demo-office", "cost": "15.00", "price": "39.99", "threshold": 12, "stock": {"MAIN": 48, "DOWNTOWN": 25, "CENTRAL-WH": 80}},
+    {"sku": "SHLF-MTL-05", "name": "Heavy-Duty Metal Storage Shelf", "category": "demo-hardware", "cost": "75.00", "price": "159.99", "threshold": 6, "stock": {"MAIN": 18, "DOWNTOWN": 10, "CENTRAL-WH": 40}},
+    {"sku": "CBL-TIE-1K", "name": "Industrial Cable Ties 1000pk", "category": "demo-hardware", "cost": "5.00", "price": "14.99", "threshold": 25, "stock": {"MAIN": 100, "DOWNTOWN": 55, "CENTRAL-WH": 160}},
+    {"sku": "PRN-THRM-01", "name": "Thermal Label Printer", "category": "demo-hardware", "cost": "90.00", "price": "189.99", "threshold": 4, "stock": {"MAIN": 16, "DOWNTOWN": 9, "CENTRAL-WH": 35}}
+  ],
+  "partners": [
+    {"name": "Global Components Inc", "type": "supplier", "email": "sales@example.com"},
+    {"name": "Apex Office Supply Co", "type": "supplier", "email": "orders@example.com"},
+    {"name": "OmniTech Systems", "type": "customer", "email": "buying@example.com"},
+    {"name": "Horizon Retailers", "type": "customer", "email": "retail@example.com"}
+  ],
+  "orders": [
+    {"type": "purchase", "partner": "Global Components Inc", "location": "MAIN", "lines": [{"sku": "MON-34", "quantity": 12}], "workflow": ["submitted", "approved", "ordered", "received"]},
+    {"type": "purchase", "partner": "Apex Office Supply Co", "location": "CENTRAL-WH", "lines": [{"sku": "DESK-STAND-EX", "quantity": 8}], "workflow": ["submitted", "approved"]},
+    {"type": "sale", "partner": "OmniTech Systems", "location": "MAIN", "lines": [{"sku": "MS-OPT-02", "quantity": 6}], "workflow": ["confirmed", "packed", "shipped", "delivered"]},
+    {"type": "sale", "partner": "Horizon Retailers", "location": "DOWNTOWN", "lines": [{"sku": "KB-WL-01", "quantity": 4}], "workflow": ["confirmed"]}
+  ]
+}
